@@ -1,0 +1,87 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* stand-in for the author's train.csv: 60 deterministic rows with the same columns */
+4          libname S ".";
+NOTE: Libref S was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_34b25a1cec89485593a7ab2e70563c7b
+5          data S.train;
+6            length Product_ID $ 9 Gender $ 1 Age $ 5 City_Category $ 1 Stay_In_Current_City_Years $ 2;
+7            do i = 1 to 60;
+8              User_ID = 1000000 + mod(i*7, 23);
+9              Product_ID = cats('P00', put(100000 + mod(i*13, 31), 6.));
+10             Gender = substr('MFMMF', mod(i,5)+1, 1);
+11             Age = scan('0-17 18-25 26-35 36-45 46-50 51-55 55+', mod(i,7)+1, ' ');
+12             Occupation = mod(i*3, 9);
+13             City_Category = substr('ABC', mod(i,3)+1, 1);
+14             Stay_In_Current_City_Years = scan('0 1 2 3 4+', mod(i,5)+1, ' ');
+15             Marital_Status = mod(i,2);
+16             Product_Category_1 = 1 + mod(i*5, 6);
+17             Product_Category_2 = ifn(mod(i,4)=0, ., 2 + mod(i*3, 7));
+18             Product_Category_3 = ifn(mod(i,3)=0, ., 4 + mod(i, 9));
+19             Purchase = 5000 + mod(i*977, 9000) + 600*mod(i,3) + 300*(Gender='M');
+20             output;
+21           end;
+22           drop i;
+23         run;
+
+NOTE: The data set S.TRAIN has 60 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+24
+25         PROC CONTENTS DATA = S.TRAIN VARNUM SHORT;
+26         TITLE "VARIABLE NAME";
+27         RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+28         data s.train1;
+29         set s.train;
+30         drop user_ID Product_ID;
+31         rename Product_Category_1=PC1 Product_Category_2=PC2 Product_Category_3=PC3
+32         	Stay_In_Current_City_Years = City_Years;
+33         run;
+
+NOTE: There were 60 observations read from the data set S.TRAIN.
+NOTE: The data set S.TRAIN1 has 60 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+34         Title 'Calculated Descriptive Statistics';
+35         PROC MEANS DATA= s.train1 N NMISS MIN MEAN MEDIAN STD MAX MAXDEC=2;
+36         var
+37         Purchase
+38         ;
+39         RUN;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40         Title 'Summarize Categorical Variable';
+41         PROC FREQ DATA =s.train1;
+42          TABLE
+43         Age
+44         City_Category
+45         Gender
+46         Marital_Status
+47         Occupation
+48         PC1
+49         PC2
+50         PC3
+51         City_Years
+52         ;
+53         RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

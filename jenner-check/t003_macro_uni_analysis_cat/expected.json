@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-14T19:04:48.737411Z",
+  "_captured_run_id": "r_c49e402940e14b7dbff385894d5f77df",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Libref S was successfully assigned as follows:",
+    "NOTE: The data set S.TRAIN1 has 60 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
