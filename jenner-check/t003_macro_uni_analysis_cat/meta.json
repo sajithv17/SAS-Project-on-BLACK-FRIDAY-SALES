@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_macro_uni_analysis_cat",
+  "source_file": "SAS Project Sajith Vellappillil.sas",
+  "source_blob_sha": "84da5dd3684d8c4df9e943f59d3d2c09d1785d4b",
+  "source_commit": "f0bc7ea5bd7d83d974b6574aa16e53bad798c99b",
+  "notes": "UNI_ANALYSIS_CAT macro frequency step called for Age, City_Category, PC1 (GCHART pie omitted); train data replaced by generated rows in autoexec.sas, analysis statements unchanged"
+}

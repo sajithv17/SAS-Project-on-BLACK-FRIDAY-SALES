@@ -1,0 +1,69 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* stand-in for the author's train.csv: 60 deterministic rows with the same columns */
+4          libname S ".";
+NOTE: Libref S was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_d68e0a62041e418ea4fe8cf734f8a867
+5          data S.train;
+6            length Product_ID $ 9 Gender $ 1 Age $ 5 City_Category $ 1 Stay_In_Current_City_Years $ 2;
+7            do i = 1 to 60;
+8              User_ID = 1000000 + mod(i*7, 23);
+9              Product_ID = cats('P00', put(100000 + mod(i*13, 31), 6.));
+10             Gender = substr('MFMMF', mod(i,5)+1, 1);
+11             Age = scan('0-17 18-25 26-35 36-45 46-50 51-55 55+', mod(i,7)+1, ' ');
+12             Occupation = mod(i*3, 9);
+13             City_Category = substr('ABC', mod(i,3)+1, 1);
+14             Stay_In_Current_City_Years = scan('0 1 2 3 4+', mod(i,5)+1, ' ');
+15             Marital_Status = mod(i,2);
+16             Product_Category_1 = 1 + mod(i*5, 6);
+17             Product_Category_2 = ifn(mod(i,4)=0, ., 2 + mod(i*3, 7));
+18             Product_Category_3 = ifn(mod(i,3)=0, ., 4 + mod(i, 9));
+19             Purchase = 5000 + mod(i*977, 9000) + 600*mod(i,3) + 300*(Gender='M');
+20             output;
+21           end;
+22           drop i;
+23         run;
+
+NOTE: The data set S.TRAIN has 60 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+24
+25         data s.train1;
+26         set s.train;
+27         drop user_ID Product_ID;
+28         rename Product_Category_1=PC1 Product_Category_2=PC2 Product_Category_3=PC3
+29         	Stay_In_Current_City_Years = City_Years;
+30         run;
+
+NOTE: There were 60 observations read from the data set S.TRAIN.
+NOTE: The data set S.TRAIN1 has 60 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+31         PROC ANOVA DATA = S.train1;
+32          CLASS Age;
+33          MODEL PURCHASE = Age;
+34          MEANS Age/SCHEFFE;
+35         RUN;
+36         Title 'T-Test- Categorical Column Has Only 2 Levels';
+37         proc ttest data=s.train1 ;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+38               class Gender;
+39               var Purchase;
+40            run;
+NOTE: PROCEDURE TTEST used (Total process time):
+      real time           0.31 seconds
+      cpu time            0.29 seconds
+      
+

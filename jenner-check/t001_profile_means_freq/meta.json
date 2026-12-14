@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_profile_means_freq",
+  "source_file": "SAS Project Sajith Vellappillil.sas",
+  "source_blob_sha": "84da5dd3684d8c4df9e943f59d3d2c09d1785d4b",
+  "source_commit": "f0bc7ea5bd7d83d974b6574aa16e53bad798c99b",
+  "notes": "PROC CONTENTS/MEANS/FREQ profiling of Purchase and the categorical columns on a 60-row stand-in for train.csv; train data replaced by generated rows in autoexec.sas, analysis statements unchanged"
+}
